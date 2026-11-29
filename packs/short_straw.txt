@@ -1,0 +1,12 @@
+# My straw is
+# lucky: off
+_\n\n1cm  long
+__\n\n2cm  long
+___\n\n3cm  long
+____\n\n4cm  long
+_____\n\n5cm  long
+______\n\n6cm  long
+_______\n\n7cm  long
+________\n\n8cm  long
+_________\n\n9cm long
+__________\n\n10cm long
