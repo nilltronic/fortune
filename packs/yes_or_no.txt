@@ -1,0 +1,4 @@
+# Yes or No
+# lucky: off
+Yes
+No
