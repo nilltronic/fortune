@@ -1,3 +1,5 @@
+<img width="380" height="525" alt="Screenshot 2026-11-29 153805" src="https://github.com/user-attachments/assets/b08ece78-439e-405f-9d9e-2e3a9c9f9197" />
+
 # Fortune Printer: the ESP32-C6 sketch
  
 Press a button, get a printed fortune. An ESP32-C6 picks a random line from a fortune file stored on the board and prints it on a Bluetooth ("cat") thermal printer, formatted like a fortune cookie slip.
@@ -36,7 +38,7 @@ WiFi, the web server, mDNS and LittleFS all come with the ESP32 board package. T
 | Setting | Value |
 | --- | --- |
 | Board | **ESP32C6 Dev Module** (or **WEMOS D1 MINI ESP32** / **ESP32 Dev Module** for a classic ESP32) |
-| Partition Scheme | **Huge APP (3MB No OTA/1MB SPIFFS)** |
+| Partition Scheme | **Huge APP (3MB No OTA/1MB SPIFFS)**. On a classic ESP32, **No OTA (2MB APP/2MB SPIFFS)** also works if the sketch fits: the IDE's "Sketch uses ... %" line must stay under 100%. |
 | USB CDC On Boot | **Enabled** on the C6 (so the Serial Monitor works over USB). Classic ESP32 boards don't have this option. |
 | Core Debug Level | None |
  
@@ -49,10 +51,10 @@ Put `fortune_printer.ino` and `cat_printer.h` in one folder named `fortune_print
 ## First-time setup
  
 1. The board starts its own WiFi network called **FortunePrinter** (open, no password). Join it with your phone.
-2. The setup page opens by itself (a "captive portal", like a hotel WiFi sign-in). On some Android phones you tap the **Sign in to network** notification. If nothing opens, go to **http://192.168.4.1** in your browser; that address always works.
+2. The setup page opens by itself (a "captive portal", like a hotel WiFi sign-in). On some Android phones you tap the **Sign in to network** notification. If nothing opens, go to **http://172.217.28.1** in your browser; that address always works. (Names such as `fortune.lan` can fail on a phone that is also using mobile data, because it sends names to the mobile network; the numeric address still works. While you are joined, any plain `http://` address also lands on the setup page.)
 3. Under **WiFi**, pick your home network, enter the password and press **Save and reconnect**. The board restarts and joins it.
 4. Switch your phone back to your home WiFi and open **http://fortune.local**. The board's own WiFi stays on as a fallback.
-The automatic page only appears while the board is *not* joined to a home network. Some phones show it in a small sign-in window that can't upload or download files; that is fine for entering WiFi details. For uploads and editing, use your normal browser at `fortune.local`.
+The automatic page appears whenever you join the FortunePrinter WiFi, even after the board has joined your home network. Some phones show it in a small sign-in window that can't upload or download files; that is fine for entering WiFi details. For uploads and editing, use your normal browser at `fortune.local`.
 5. Switch the printer on and **tap the button**.
  
 The first run creates `/fortunes/general.txt` with a set of starter fortunes.
@@ -120,6 +122,8 @@ Everything you might want to tweak is a `#define` at the top of the two files.
 | `BUTTON_PIN` | 9 on ESP32-C6, 25 on other ESP32 chips | Print button. |
 | `AP_SSID` | FortunePrinter | Name of the board's own WiFi. |
 | `HOST_NAME` | fortune | The `.local` name. |
+| `AP_IP` | 172.217.28.1 | The board's address on its own WiFi. It is deliberately not a private address: recent Android versions skip the captive-portal check when the check's hostname resolves to a private address, so the setup page would never open by itself. Only phones joined to the board's WiFi can reach it. |
+| `PORTAL_HOST` | fortune.lan | The name phones are sent to on the board's own WiFi (any name works there). |
 | `PACKS_URL` | the pack library | Link shown on the page. Change it if you host your own. |
 | `MAX_FILE_BYTES`, `EDIT_MAX_BYTES` | 100000, 30000 | Upload and editor size limits. |
  
@@ -141,8 +145,9 @@ If the printer is not found by address, the sketch also recognises the names GB0
 | Mirrored or upside down | `LSB_FIRST` / `MXW_ROTATE_180`. |
 | Garbled or missing lines | Raise `CHUNK_DELAY_MS`. |
 | First press after switching the printer off and on prints nothing | Press again, or set `KEEP_CONNECTED 0`. |
-| `fortune.local` does not open | Use the IP address shown in the Serial Monitor, or join the FortunePrinter WiFi and use 192.168.4.1. |
-| The setup page does not open by itself | Open **http://192.168.4.1** manually. On Android, tap the "Sign in to network" notification, or turn off mobile data while setting up (some phones send browser traffic over mobile data when a WiFi network has no internet). |
+| `fortune.lan` does not load but `172.217.28.1` does | Normal on Android after choosing "use as is" for a network without internet: the phone sends names over mobile data. Use the numeric address, tap the "Sign in to network" notification instead, or switch mobile data off. |
+| `fortune.local` does not open | Use the IP address shown in the Serial Monitor, or join the FortunePrinter WiFi and use `http://172.217.28.1`. |
+| The setup page does not open by itself | Open **http://172.217.28.1** manually. On Android, tap the "Sign in to network" notification, turn off mobile data while setting up (some phones send browser traffic over mobile data when a WiFi network has no internet), and check Settings > Private DNS is *Off* or *Automatic* (a custom Private DNS name stops the automatic page). When a phone joins, the Serial Monitor should show "DNS lookup: connectivitycheck.gstatic.com" and then "Redirecting ..." lines. If it shows nothing at all, the phone isn't asking the board for names (check the phone's Wi-Fi details: its DNS should be the board's address, and Private DNS must be Off or Automatic); check that `AP_IP` is not a private address. |
 | Forgot the admin password or WiFi | Hold the button for 8 seconds. |
  
 ## Notes and limits
@@ -156,4 +161,4 @@ If the printer is not found by address, the sketch also recognises the names GB0
 - The Bluetooth printing protocol builds on the community's reverse-engineering of these printers, including [rbaron/catprinter](https://github.com/rbaron/catprinter), [JJJollyjim/catprinter](https://github.com/JJJollyjim/catprinter) and the `catprinter` Rust crate. [kitty-printer](https://github.com/NaitLee/kitty-printer) was used for testing.
 - Text is drawn with the Adafruit GFX Library and its bundled serif fonts, which are converted from GNU FreeFont.
 - See [LICENSES.md](../LICENSES.md) for the licences of the code and packs.
- 
+ <img width="380" height="525" alt="Screenshot 2026-11-29 153805" src="https://github.com/user-attachments/assets/e62d18e2-504f-4378-b729-c51d1b108714" />
