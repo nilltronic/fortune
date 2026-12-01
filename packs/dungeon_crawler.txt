@@ -1,0 +1,130 @@
+# Dungeon Crawler
+# lucky: off
+#========================================
+#        PRESS YOUR LUCK: RULES
+#========================================
+#GOAL: Be the first player to bank 100 Points.
+#
+#HOW TO PLAY:
+#1. PRINT: Press the button to print a slip.
+#2. PUSH OR BANK: Choose to keep printing more
+#   slips or stop and "Bank" your points.
+#3. BANKING: Add all points from your current
+#   stack to your permanent score, then pass
+#   the printer to the next player.
+#
+#TWO WAYS TO BUST:
+#If either happens, your turn ends immediately
+#and you lose all unbanked points from that turn:
+#* HEAT OVERLOAD: Your unbanked slips hit
+#  100 or more combined Heat.
+#* DOUBLE TRAP: You print the exact same Trap
+#  name twice during the same turn.
+#
+#BONUS SLIPS:
+#* Lucky Charm: Subtract 25 from your turn's Heat.
+#* Safe Pocket: Immediately bank your highest-value
+#  slip from this turn so it cannot be lost.
+#* Smoke Bomb: Discard one active Trap from your
+#  current turn.
+#========================================
+[ ! DANGER ! ]\nTRAP: CAVE-IN!\nLoose boulders tumble from above!\n(2nd matching trap = BUST! | +35 Heat)
+[ ! DANGER ! ]\nTRAP: MIMIC CHEST!\nThe treasure box sprouts sharp teeth!\n(2nd matching trap = BUST! | +35 Heat)
+[ TREASURE ]\nJeweled Chalice\nPoints: +40 | Heat: +30
+[ * BONUS * ]\nSMOKE BOMB\nEscape safely! Bank your turn now.
+[ ! DANGER ! ]\nTRAP: POISON DARTS!\nTiny needles shoot from the walls!\n(2nd matching trap = BUST! | +35 Heat)
+[ TREASURE ]\nCopper Coin Pouch\nPoints: +5 | Heat: +10
+[ TREASURE ]\nDragon Scale\nPoints: +45 | Heat: +45
+[ TREASURE ]\nMystic Lantern\nPoints: +10 | Heat: +15
+[ TREASURE ]\nCrystal Orb\nPoints: +20 | Heat: +25
+[ TREASURE ]\nGolden Idol\nPoints: +30 | Heat: +35
+[ TREASURE ]\nAncient Crown\nPoints: +35 | Heat: +35
+[ TREASURE ]\nSapphire Pendant\nPoints: +25 | Heat: +10
+[ TREASURE ]\nCopper Coin Pouch\nPoints: +5 | Heat: +20
+[ TREASURE ]\nDusty Scroll\nPoints: +15 | Heat: +20
+[ TREASURE ]\nDragon Scale\nPoints: +35 | Heat: +50
+[ TREASURE ]\nPhoenix Feather\nPoints: +50 | Heat: +50
+[ TREASURE ]\nRuby Brooch\nPoints: +30 | Heat: +40
+[ ! DANGER ! ]\nTRAP: ALARM BELL!\nA loud gong echoes through the hall!\n(2nd matching trap = BUST! | +35 Heat)
+[ TREASURE ]\nEmerald Ring\nPoints: +20 | Heat: +35
+[ TREASURE ]\nAncient Crown\nPoints: +35 | Heat: +35
+[ TREASURE ]\nRuby Brooch\nPoints: +25 | Heat: +30
+[ TREASURE ]\nEnchanted Compass\nPoints: +15 | Heat: +10
+[ TREASURE ]\nSilver Goblet\nPoints: +25 | Heat: +15
+[ ! DANGER ! ]\nTRAP: POISON DARTS!\nTiny needles shoot from the walls!\n(2nd matching trap = BUST! | +35 Heat)
+[ TREASURE ]\nSunken Chest\nPoints: +20 | Heat: +35
+[ TREASURE ]\nAncient Crown\nPoints: +45 | Heat: +50
+[ TREASURE ]\nAncient Crown\nPoints: +30 | Heat: +40
+[ TREASURE ]\nSunken Chest\nPoints: +20 | Heat: +25
+[ TREASURE ]\nRuby Brooch\nPoints: +35 | Heat: +25
+[ TREASURE ]\nSapphire Pendant\nPoints: +25 | Heat: +10
+[ TREASURE ]\nRusty Key\nPoints: +5 | Heat: +10
+[ TREASURE ]\nJeweled Chalice\nPoints: +30 | Heat: +30
+[ ! DANGER ! ]\nTRAP: LASER GRID!\nRed beams slice across the floor!\n(2nd matching trap = BUST! | +35 Heat)
+[ TREASURE ]\nAncient Crown\nPoints: +30 | Heat: +45
+[ TREASURE ]\nEnchanted Compass\nPoints: +15 | Heat: +10
+[ TREASURE ]\nMystic Lantern\nPoints: +10 | Heat: +15
+[ * BONUS * ]\nSMOKE BOMB\nEscape safely! Bank your turn now.
+[ * BONUS * ]\nLUCKY CHARM\nCancel 1 Trap OR -25 Heat this turn!
+[ * BONUS * ]\nLUCKY CHARM\nCancel 1 Trap OR -25 Heat this turn!
+[ TREASURE ]\nAncient Crown\nPoints: +30 | Heat: +35
+[ ! DANGER ! ]\nTRAP: POISON DARTS!\nTiny needles shoot from the walls!\n(2nd matching trap = BUST! | +35 Heat)
+[ TREASURE ]\nRusty Key\nPoints: +5 | Heat: +5
+[ TREASURE ]\nDragon Scale\nPoints: +50 | Heat: +40
+[ ! DANGER ! ]\nTRAP: CAVE-IN!\nLoose boulders tumble from above!\n(2nd matching trap = BUST! | +35 Heat)
+[ TREASURE ]\nAncient Crown\nPoints: +35 | Heat: +35
+[ TREASURE ]\nGolden Idol\nPoints: +25 | Heat: +30
+[ TREASURE ]\nCrystal Orb\nPoints: +20 | Heat: +15
+[ TREASURE ]\nDusty Scroll\nPoints: +20 | Heat: +15
+[ TREASURE ]\nRuby Brooch\nPoints: +35 | Heat: +40
+[ TREASURE ]\nSilver Goblet\nPoints: +10 | Heat: +20
+[ ! DANGER ! ]\nTRAP: POISON DARTS!\nTiny needles shoot from the walls!\n(2nd matching trap = BUST! | +35 Heat)
+[ TREASURE ]\nRuby Brooch\nPoints: +25 | Heat: +40
+[ TREASURE ]\nGilded Mirror\nPoints: +30 | Heat: +15
+[ TREASURE ]\nAncient Crown\nPoints: +35 | Heat: +45
+[ ! DANGER ! ]\nTRAP: LASER GRID!\nRed beams slice across the floor!\n(2nd matching trap = BUST! | +35 Heat)
+[ TREASURE ]\nGolden Idol\nPoints: +40 | Heat: +35
+[ TREASURE ]\nSapphire Pendant\nPoints: +20 | Heat: +15
+[ TREASURE ]\nCrystal Orb\nPoints: +20 | Heat: +30
+[ TREASURE ]\nSunken Chest\nPoints: +25 | Heat: +25
+[ TREASURE ]\nMystic Lantern\nPoints: +5 | Heat: +10
+[ ! DANGER ! ]\nTRAP: CAVE-IN!\nLoose boulders tumble from above!\n(2nd matching trap = BUST! | +35 Heat)
+[ TREASURE ]\nStarlight Diamond\nPoints: +60 | Heat: +55
+[ ! DANGER ! ]\nTRAP: CAVE-IN!\nLoose boulders tumble from above!\n(2nd matching trap = BUST! | +35 Heat)
+[ TREASURE ]\nGolden Idol\nPoints: +30 | Heat: +30
+[ TREASURE ]\nAncient Crown\nPoints: +35 | Heat: +40
+[ ! DANGER ! ]\nTRAP: ALARM BELL!\nA loud gong echoes through the hall!\n(2nd matching trap = BUST! | +35 Heat)
+[ * BONUS * ]\nLUCKY CHARM\nCancel 1 Trap OR -25 Heat this turn!
+[ TREASURE ]\nDusty Scroll\nPoints: +20 | Heat: +15
+[ TREASURE ]\nCopper Coin Pouch\nPoints: +5 | Heat: +15
+[ ! DANGER ! ]\nTRAP: LASER GRID!\nRed beams slice across the floor!\n(2nd matching trap = BUST! | +35 Heat)
+[ ! DANGER ! ]\nTRAP: ALARM BELL!\nA loud gong echoes through the hall!\n(2nd matching trap = BUST! | +35 Heat)
+[ TREASURE ]\nObsidian Dagger\nPoints: +25 | Heat: +30
+[ TREASURE ]\nGolden Idol\nPoints: +30 | Heat: +30
+[ * BONUS * ]\nSAFE POCKET\nBank 15 Points immediately!
+[ TREASURE ]\nPhoenix Feather\nPoints: +45 | Heat: +50
+[ TREASURE ]\nEmerald Ring\nPoints: +25 | Heat: +35
+[ TREASURE ]\nRusty Key\nPoints: +5 | Heat: +5
+[ ! DANGER ! ]\nTRAP: LASER GRID!\nRed beams slice across the floor!\n(2nd matching trap = BUST! | +35 Heat)
+[ * BONUS * ]\nSMOKE BOMB\nEscape safely! Bank your turn now.
+[ TREASURE ]\nGolden Idol\nPoints: +35 | Heat: +40
+[ TREASURE ]\nEnchanted Compass\nPoints: +15 | Heat: +20
+[ TREASURE ]\nSilver Goblet\nPoints: +25 | Heat: +20
+[ TREASURE ]\nCopper Coin Pouch\nPoints: +15 | Heat: +10
+[ TREASURE ]\nMystic Lantern\nPoints: +15 | Heat: +5
+[ * BONUS * ]\nSMOKE BOMB\nEscape safely! Bank your turn now.
+[ ! DANGER ! ]\nTRAP: MIMIC CHEST!\nThe treasure box sprouts sharp teeth!\n(2nd matching trap = BUST! | +35 Heat)
+[ ! DANGER ! ]\nTRAP: MIMIC CHEST!\nThe treasure box sprouts sharp teeth!\n(2nd matching trap = BUST! | +35 Heat)
+[ ! DANGER ! ]\nTRAP: ALARM BELL!\nA loud gong echoes through the hall!\n(2nd matching trap = BUST! | +35 Heat)
+[ TREASURE ]\nCopper Coin Pouch\nPoints: +15 | Heat: +10
+[ TREASURE ]\nPhoenix Feather\nPoints: +50 | Heat: +40
+[ * BONUS * ]\nSAFE POCKET\nBank 15 Points immediately!
+[ TREASURE ]\nRusty Key\nPoints: +5 | Heat: +20
+[ TREASURE ]\nObsidian Dagger\nPoints: +15 | Heat: +30
+[ TREASURE ]\nDusty Scroll\nPoints: +5 | Heat: +20
+[ ! DANGER ! ]\nTRAP: MIMIC CHEST!\nThe treasure box sprouts sharp teeth!\n(2nd matching trap = BUST! | +35 Heat)
+[ * BONUS * ]\nSMOKE BOMB\nEscape safely! Bank your turn now.
+[ TREASURE ]\nDusty Scroll\nPoints: +15 | Heat: +10
+[ TREASURE ]\nPhoenix Feather\nPoints: +45 | Heat: +50
+[ TREASURE ]\nRoyal Scepter\nPoints: +30 | Heat: +30
+[ TREASURE ]\nMystic Lantern\nPoints: +10 | Heat: +5
