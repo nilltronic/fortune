@@ -45,3 +45,5 @@ Open the pack in the editor (**Open in editor** on the library page), make your 
 ## Thanks to
 
 Added fortunes from https://joshmadison.com/2008/04/20/fortune-cookie-fortunes/. They have been edited slightly for clarity, but I have tried to keep the quirky feel of the originals.
+
+Back to the Fortune printer site https://nilltronic.github.io/fortune/index.html
