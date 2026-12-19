@@ -4,6 +4,9 @@ Print fortunes at the touch of a button, wirelessly to a cheap Bluetooth CAT pri
 
 <img width="347" height="465" alt="Screenshot 2026-11-15 140018" src="https://github.com/user-attachments/assets/b1f8e69e-c1e9-473b-b759-73b0bcadf87a" />
 
+<img width="944" height="1120" alt="Gemini_Generated_Image_ij5chiij5chiij5c" src="https://github.com/user-attachments/assets/eb178b1d-0e61-4759-80a5-11d6df5a1f90" />
+
+
 Join the access point the ESP32 creates to upload different fortunes. Why not use the fortune editor to create your own?
 
 # Fortune Printer Packs
