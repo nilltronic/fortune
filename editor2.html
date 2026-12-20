@@ -28,9 +28,9 @@ a{color:var(--navy)}
 label{display:block;font-weight:600;margin:8px 0 2px;font-size:.95em}
 input[type=text],select,textarea{width:100%;font-size:1em;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-family:inherit}
 textarea{min-height:260px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:.95em;line-height:1.35}
-button{font-size:1em;padding:9px 14px;border:0;border-radius:8px;background:var(--amber);color:#2a2112;font-weight:600;cursor:pointer}
-button.alt{background:var(--pill)}
-button.quiet{background:transparent;border:1px solid var(--line);font-weight:500}
+.btn{display:inline-block;padding:9px 14px;border-radius:8px;background:var(--amber);color:#2a2112;font-weight:600;text-decoration:none;border:0;font-size:1em;cursor:pointer;font-family:inherit}
+.btn.alt{background:var(--pill)}
+.btn.quiet{background:transparent;border:1px solid var(--line);font-weight:500}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .row>*{flex:0 0 auto}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -72,10 +72,10 @@ footer{margin-top:18px;font-size:.9em;color:var(--muted)}
     <h1>Fortune Pack Editor</h1>
     <p>Write fortunes, jokes or kind words, and see exactly how each one will print.</p>
   </header>
-  <nav
-   <a class="button" href="index.html">Index</a>
-    <a class="button" href="packs.html">Pack library</a>
-    <a class="button" href="https://github.com/nilltronic/fortune/blob/main/CONTRIBUTING.md">Contribute</a>
+  <nav>
+   <a class="btn" href="index.html">Index</a>
+    <a class="btn" href="packs.html">Pack library</a>
+    <a class="btn" href="https://github.com/nilltronic/fortune/blob/main/CONTRIBUTING.md">Contribute</a>
     </nav>
   <div class="grid">
     <div class="col">
