@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -52,10 +53,9 @@ footer{margin-top:20px;font-size:.9em;color:var(--muted)}
     </ol>
     <p class="meta">Tip: if your phone is on the printer's own "FortunePrinter" WiFi it may have no internet. Download on home WiFi or mobile data, then reconnect to upload.</p>
     <div class="row" style="margin-top:10px">
-     <a class="btn alt" href="index.html">Getting started</a>
+      <a class="btn alt" href="index.html">Getting started</a>
       <a class="btn alt" href="editor.html">Make your own pack</a>
-      
-      <a class="btn quiet" href="https://github.com/nilltronic/fortune/blob/main/CONTRIBUTING.md" id="repoLink">Contributing Guide</a>
+      <a class="btn quiet" href="https://github.com/nilltronic/fortune/blob/main/CONTRIBUTING.md">Contributing Guide</a>
     </div>
   </section>
 
@@ -63,8 +63,8 @@ footer{margin-top:20px;font-size:.9em;color:var(--muted)}
   <div class="grid" id="packs"></div>
 
   <footer>
-    <p></p>Packs are shared under CC0 (public domain). Want to add one? Build it in the <a href="editor.html">editor</a>, then see the
-    <p><a href="controbuting.html">contributing guide</a></p>.
+    <p>Packs are shared under CC0 (public domain) unless a pack's own notes say otherwise. Want to add one? Build it in the <a href="editor.html">editor</a>, then see the
+    <a href="https://github.com/nilltronic/fortune/blob/main/CONTRIBUTING.md">contributing guide</a>.</p>
   </footer>
 </div>
 
@@ -150,6 +150,97 @@ footer{margin-top:20px;font-size:.9em;color:var(--muted)}
     }
   }
 
+  // ---------- pictures (experimental) ----------
+  // A pack can carry small black-and-white pictures in its header lines:
+  //   # image: 128x96:BASE64            the picture for every slip
+  //   # image[rock]: 96x96:BASE64       a named picture, chosen by a fortune that starts with {rock}
+  // The data is the bitmap, rows of ceil(w/8) bytes, most significant bit first, 1 = black.
+  // These limits and rules match pictures.h on the board.
+
+  var PIC_MIN = 8, PIC_MAX_W = 384, PIC_MAX_H = 200;
+
+  function b64encode(bytes) {
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return typeof btoa === 'function' ? btoa(bin) : Buffer.from(bin, 'binary').toString('base64');
+  }
+
+  function b64decode(str) {
+    var bin = typeof atob === 'function' ? atob(str) : Buffer.from(str, 'base64').toString('binary');
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function encodePicture(w, h, bits) { return w + 'x' + h + ':' + b64encode(bits); }
+
+  // "WxH:base64" -> {w, h, bits} or null when it is not a valid picture
+  function decodePicture(text) {
+    var m = /^(\d+)x(\d+):([A-Za-z0-9+\/=\s]*)$/.exec(String(text || '').trim());
+    if (!m) return null;
+    var w = parseInt(m[1], 10), h = parseInt(m[2], 10);
+    if (w < PIC_MIN || w > PIC_MAX_W || h < PIC_MIN || h > PIC_MAX_H) return null;
+    var bits;
+    try { bits = b64decode(m[3].replace(/\s+/g, '')); } catch (e) { return null; }
+    if (bits.length !== Math.ceil(w / 8) * h) return null;
+    return { w: w, h: h, bits: bits };
+  }
+
+  function drawPicture(cv, pic, x0, y0) {
+    var rb = Math.ceil(pic.w / 8);
+    for (var y = 0; y < pic.h; y++) {
+      for (var x = 0; x < pic.w; x++) {
+        if (pic.bits[y * rb + (x >> 3)] & (0x80 >> (x & 7))) setPx(cv, x0 + x, y0 + y);
+      }
+    }
+  }
+
+  // A fortune may start with {name} to pick one of the pack's named pictures ({none} = no picture).
+  function parseTag(line) {
+    var m = /^\{([^{}]{1,16})\}\s*([\s\S]*)$/.exec(line);
+    return m ? { name: m[1].toLowerCase(), text: m[2] } : { name: '', text: line };
+  }
+
+  /* Turns pixels (RGBA, already scaled to w x h) into a 1-bit picture.
+   * opts: brightness -100..100, contrast -100..100, invert (bool),
+   *       dither 'fs' (Floyd-Steinberg dots, for photos), 'bayer' (ordered pattern) or 'none' (hard edge, for logos). */
+  function convertPicture(rgba, w, h, opts) {
+    opts = opts || {};
+    var br = (opts.brightness || 0) * 2.55, c = (opts.contrast || 0) * 2.55;
+    var factor = (259 * (c + 255)) / (255 * (259 - c));
+    var g = new Float32Array(w * h), i, x, y;
+    for (i = 0; i < w * h; i++) {
+      var a = rgba[i * 4 + 3] / 255;
+      var v = (0.299 * rgba[i * 4] + 0.587 * rgba[i * 4 + 1] + 0.114 * rgba[i * 4 + 2]) * a + 255 * (1 - a);   // transparent = white
+      v = factor * (v + br - 128) + 128;
+      if (opts.invert) v = 255 - v;
+      g[i] = v < 0 ? 0 : v > 255 ? 255 : v;
+    }
+    var rb = Math.ceil(w / 8), bits = new Uint8Array(rb * h);
+    var bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        var old = g[y * w + x], black;
+        if (opts.dither === 'fs') {
+          black = old < 128;
+          var err = old - (black ? 0 : 255);
+          if (x + 1 < w) g[y * w + x + 1] += err * 7 / 16;
+          if (y + 1 < h) {
+            if (x > 0) g[(y + 1) * w + x - 1] += err * 3 / 16;
+            g[(y + 1) * w + x] += err * 5 / 16;
+            if (x + 1 < w) g[(y + 1) * w + x + 1] += err * 1 / 16;
+          }
+        } else if (opts.dither === 'bayer') {
+          black = old < (bayer[(y & 3) * 4 + (x & 3)] + 0.5) * 16;
+        } else {
+          black = old < 128;
+        }
+        if (black) bits[y * rb + (x >> 3)] |= 0x80 >> (x & 7);
+      }
+    }
+    return bits;
+  }
+
   // ---------- text rules (same as the sketch) ----------
 
   // What the device does to text on upload/save/print: curly quotes and dashes
@@ -224,7 +315,7 @@ footer{margin-top:20px;font-size:.9em;color:var(--muted)}
 
   /* o = {
    *   fonts: {serif12, serif9} (decoded), fortune, heading, showTitle (bool),
-   *   luckyText ("" = no lucky numbers line), bigText (bool, default true),
+   *   luckyText ("" = no lucky numbers line), bigText (bool, default true), picture ({w,h,bits} or null), picturePos ('top', 'middle' or 'bottom'),
    *   edgeMargin, blockW, blockH (optional)
    * }  ->  {w, h, px, lines}
    */
@@ -265,9 +356,19 @@ footer{margin-top:20px;font-size:.9em;color:var(--muted)}
       bodyH += lines[i].length ? lineStep : Math.trunc(lineStep / 2);
     }
 
+    // Where the picture goes: above the heading, between the heading and the text, or below the text
+    // ('middle' with no heading printed just means at the top). Same rules as cat_printer.h.
+    var pic = o.picture || null;
+    var pos = o.picturePos || 'top';
+    var picAtTop = pic && (pos === 'top' || (pos === 'middle' && !o.showTitle));
+    var picAtMiddle = pic && pos === 'middle' && o.showTitle;
+    var picAtBottom = pic && pos === 'bottom';
     var y = blockPad + BH + 14;
+    var picTop = 0;
+    if (picAtTop) { picTop = y; y += pic.h + 8; }
     var titleTop = y;
     if (o.showTitle) y += 36;
+    if (picAtMiddle) { picTop = y; y += pic.h + 8; }
     var textTop = y;
     y += bodyH;
     var luckyTop = 0;
@@ -276,6 +377,7 @@ footer{margin-top:20px;font-size:.9em;color:var(--muted)}
       luckyTop = y;
       y += luckyLines.length * smallStep;
     }
+    if (picAtBottom) { y += 8; picTop = y; y += pic.h; }
     var height = y + 14 + BH + blockPad;
 
     var cv = makeCanvas(PRINT_WIDTH, height);
@@ -290,6 +392,7 @@ footer{margin-top:20px;font-size:.9em;color:var(--muted)}
       drawText(cv, font, Math.trunc((PRINT_WIDTH - b.w) / 2) - b.x1, baseline, str);
     }
 
+    if (pic) drawPicture(cv, pic, Math.trunc((PRINT_WIDTH - pic.w) / 2), picTop);
     if (o.showTitle) centred(headFont, heading, titleTop + headAscent);
     for (i = 0; i < lines.length; i++) {
       if (lines[i].length) centred(bodyFont, lines[i], textTop + ascent + lineOff[i]);
@@ -311,6 +414,13 @@ footer{margin-top:20px;font-size:.9em;color:var(--muted)}
     wrapPx: wrapPx,
     layoutText: layoutText,
     makeLucky: makeLucky,
+    PIC_MIN: PIC_MIN,
+    PIC_MAX_W: PIC_MAX_W,
+    PIC_MAX_H: PIC_MAX_H,
+    encodePicture: encodePicture,
+    decodePicture: decodePicture,
+    convertPicture: convertPicture,
+    parseTag: parseTag,
     renderSlip: renderSlip
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.Slip;
@@ -331,19 +441,30 @@ footer{margin-top:20px;font-size:.9em;color:var(--muted)}
     var seg = location.pathname.split('/')[1];
     if (seg && seg.indexOf('.') < 0) cfg.repo = seg;
   }
-  $('repoLink').href = 'https://github.com/' + cfg.owner + '/' + cfg.repo;
+
+  function setStatus(html) { var s = $('status'); s.style.display = ''; s.innerHTML = html; }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 
   function parsePack(text) {
-    var heading = '', lucky = 'follow', entries = [], inHeader = true;
+    var heading = '', lucky = 'follow', entries = [], pics = {}, pos = 'top', inHeader = true;
     text.replace(/\r/g, '').split('\n').forEach(function (raw) {
       var l = raw.trim();
       if (!l) return;
       if (inHeader && l[0] === '#') {
         var b = l.slice(1).trim(), low = b.toLowerCase();
+        var im = /^image(?:\[([A-Za-z0-9_-]{1,16})\])?:\s*(.*)$/.exec(b);
+        if (im) {                                   // an experimental picture line
+          var pp = Slip.decodePicture(im[2]);
+          if (pp) pics[im[1] ? im[1].toLowerCase() : ''] = pp;
+          return;
+        }
         if (low.indexOf('lucky:') === 0) {
           var v = low.slice(6).trim();
           if (['off', 'no', '0', 'false'].indexOf(v) >= 0) lucky = 'off';
           else if (['on', 'yes', '1', 'true'].indexOf(v) >= 0) lucky = 'on';
+        } else if (low.indexOf('image-position:') === 0) {
+          var pv = low.slice(15).trim();
+          pos = (pv === 'middle' || pv === 'between') ? 'middle' : (pv === 'bottom' || pv === 'below') ? 'bottom' : 'top';
         } else if (!heading && b) heading = b;
         return;
       }
@@ -351,13 +472,15 @@ footer{margin-top:20px;font-size:.9em;color:var(--muted)}
       if (l[0] !== '#') entries.push(l);
     });
     while (heading.slice(-1) === '.') heading = heading.slice(0, -1);
-    return { heading: heading.trim().slice(0, 32), lucky: lucky, entries: entries };
+    return { heading: heading.trim().slice(0, 32), lucky: lucky, entries: entries, pics: pics, picPos: pos };
   }
 
   function draw(cv, pack, idx) {
-    var raw = Slip.foldText(pack.entries[idx]).text.replace(/\n/g, '');
+    var tag = Slip.parseTag(pack.entries[idx]);                       // {name} picks a picture, {none} prints none
+    var pic = tag.name === 'none' ? null : (pack.pics[tag.name] || null);   // no tag = the pack's every-slip picture
+    var raw = Slip.foldText(tag.text).text.replace(/\n/g, '');
     var s = Slip.renderSlip({
-      fonts: fonts, fortune: raw, heading: pack.heading, showTitle: true,
+      fonts: fonts, fortune: raw, heading: pack.heading, showTitle: true, picture: pic, picturePos: pack.picPos,
       luckyText: pack.lucky === 'on' ? Slip.makeLucky(Math.random) : '', bigText: true
     });
     cv.width = s.w; cv.height = s.h;
@@ -371,7 +494,7 @@ footer{margin-top:20px;font-size:.9em;color:var(--muted)}
 
   function addCard(name, text) {
     var pack = parsePack(text);
-    if (!pack.entries.length) return;
+    if (!pack.entries.length) return false;
     var card = document.createElement('section');
     card.className = 'card pack';
 
@@ -385,7 +508,8 @@ footer{margin-top:20px;font-size:.9em;color:var(--muted)}
     draw(cv, pack, idx);
 
     var meta = document.createElement('div'); meta.className = 'meta';
-    meta.textContent = pack.entries.length + ' entries · ' + (text.length / 1024).toFixed(1) + ' KB · ' + name;
+    meta.textContent = pack.entries.length + ' entries · ' + (text.length / 1024).toFixed(1) + ' KB · ' + name +
+      (Object.keys(pack.pics).length ? ' · pictures (experimental)' : '');
     card.appendChild(meta);
 
     var row = document.createElement('div'); row.className = 'row';
@@ -397,28 +521,54 @@ footer{margin-top:20px;font-size:.9em;color:var(--muted)}
     nx.onclick = function () { idx = (idx + 1 + Math.floor(Math.random() * Math.max(1, pack.entries.length - 1))) % pack.entries.length; draw(cv, pack, idx); };
     row.appendChild(dl); row.appendChild(ed); row.appendChild(nx);
     card.appendChild(row);
-    card._title = (pack.heading || name).toLowerCase();
     $('packs').appendChild(card);
+    return true;
   }
 
-  var api = 'https://api.github.com/repos/' + cfg.owner + '/' + cfg.repo + '/contents/' + cfg.dir;
-  fetch(api)
-    .then(function (r) { if (!r.ok) throw new Error('GitHub answered ' + r.status); return r.json(); })
-    .then(function (list) {
-      var files = list.filter(function (f) { return f.type === 'file' && /\.txt$/i.test(f.name); });
-      if (!files.length) { $('status').textContent = 'No packs found yet.'; return; }
-      return Promise.all(files.map(function (f) {
-        return fetch(cfg.dir + '/' + f.name).then(function (r) { return r.text(); }).then(function (t) { return { name: f.name, text: t }; });
-      })).then(function (all) {
-        all.sort(function (a, b) { return a.name < b.name ? -1 : 1; });
-        all.forEach(function (p) { addCard(p.name, p.text); });
-        $('status').style.display = 'none';
+  // The list of packs comes from packs/index.json when that file exists (fast, no limits).
+  // Otherwise it falls back to GitHub's file-listing service, which only allows about 60 requests an hour per visitor.
+  function loadNames() {
+    return fetch(cfg.dir + '/index.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('no index'); return r.json(); })
+      .then(function (list) {
+        if (!Array.isArray(list)) throw new Error('bad index');
+        return list.filter(function (n) { return typeof n === 'string' && /^[\w.\-]+\.txt$/i.test(n); });
+      })
+      .catch(function () {
+        var api = 'https://api.github.com/repos/' + cfg.owner + '/' + cfg.repo + '/contents/' + cfg.dir;
+        return fetch(api).then(function (r) {
+          if (!r.ok) {
+            throw new Error(r.status === 403 || r.status === 429
+              ? 'GitHub is limiting requests from your network for a while. The site owner can fix this for good by adding a packs/index.json file'
+              : 'GitHub answered ' + r.status);
+          }
+          return r.json();
+        }).then(function (list) {
+          return list.filter(function (f) { return f.type === 'file' && /\.txt$/i.test(f.name); })
+                     .map(function (f) { return f.name; });
+        });
       });
-    })
-    .catch(function (e) {
-      $('status').innerHTML = 'Could not load the pack list (' + String(e.message || e).replace(/</g, '&lt;') + '). ' +
-        'You can still browse them on <a href="https://github.com/' + cfg.owner + '/' + cfg.repo + '/tree/main/' + cfg.dir + '">GitHub</a>.';
+  }
+
+  loadNames().then(function (names) {
+    if (!names.length) { setStatus('No packs found yet.'); return; }
+    names.sort();
+    return Promise.all(names.map(function (n) {
+      return fetch(cfg.dir + '/' + n)
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(function (t) { return { name: n, text: t }; })
+        .catch(function () { return null; });
+    })).then(function (all) {
+      var shown = 0, failed = 0;
+      all.forEach(function (p) { if (!p) failed++; else if (addCard(p.name, p.text)) shown++; });
+      if (!shown) setStatus('No packs could be loaded. You can still browse them on <a href="https://github.com/' + cfg.owner + '/' + cfg.repo + '/tree/main/' + cfg.dir + '">GitHub</a>.');
+      else if (failed) setStatus(failed + ' pack' + (failed > 1 ? 's' : '') + ' could not be loaded.');
+      else $('status').style.display = 'none';
     });
+  }).catch(function (e) {
+    setStatus('Could not load the pack list (' + esc(e.message || e) + '). You can still browse the packs on <a href="https://github.com/' +
+              cfg.owner + '/' + cfg.repo + '/tree/main/' + cfg.dir + '">GitHub</a>.');
+  });
 })();
 </script>
 </body>
