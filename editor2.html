@@ -28,9 +28,9 @@ a{color:var(--navy)}
 label{display:block;font-weight:600;margin:8px 0 2px;font-size:.95em}
 input[type=text],select,textarea{width:100%;font-size:1em;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-family:inherit}
 textarea{min-height:260px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:.95em;line-height:1.35}
-.btn{display:inline-block;padding:9px 14px;border-radius:8px;background:var(--amber);color:#2a2112;font-weight:600;text-decoration:none;border:0;font-size:1em;cursor:pointer;font-family:inherit}
-.btn.alt{background:var(--pill)}
-.btn.quiet{background:transparent;border:1px solid var(--line);font-weight:500}
+button{font-size:1em;padding:9px 14px;border:0;border-radius:8px;background:var(--amber);color:#2a2112;font-weight:600;cursor:pointer}
+button.alt{background:var(--pill)}
+button.quiet{background:transparent;border:1px solid var(--line);font-weight:500}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .row>*{flex:0 0 auto}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -72,11 +72,8 @@ footer{margin-top:18px;font-size:.9em;color:var(--muted)}
     <h1>Fortune Pack Editor</h1>
     <p>Write fortunes, jokes or kind words, and see exactly how each one will print.</p>
   </header>
-  <nav>
-   <a class="btn" href="index.html">Index</a>
-    <a class="btn" href="packs.html">Pack library</a>
-    <a class="btn" href="https://github.com/nilltronic/fortune/blob/main/CONTRIBUTING.md">Contribute</a>
-    </nav>
+  <nav><a href="index.html">Getting started</a><a href="packs.html">Pack library</a><a href="https://github.com/nilltronic/fortune">GitHub</a></nav>
+
   <div class="grid">
     <div class="col">
       <section class="card">
@@ -116,7 +113,9 @@ footer{margin-top:18px;font-size:.9em;color:var(--muted)}
       <section class="card">
         <h2>Pictures <small>(experimental)</small></h2>
         <p class="hint">Add a picture to the pack. It is turned into black and white and stored in the file. Tick <b>Every slip</b> to print it on all of them, or start a fortune with the picture's tag, such as <code>{rock}</code>, to use it on that fortune only (<code>{none}</code> prints no picture). Simple, high-contrast pictures work best.</p>
-        <div class="row" style="margin-top:0"><button id="btnPic" class="alt" type="button">Add a picture…</button><input type="file" id="picFile" accept="image/*" hidden></div>
+        <label for="picPos">Picture position</label>
+        <select id="picPos"><option value="top">Above the heading</option><option value="middle">Between the heading and the text</option><option value="bottom">Below the text</option></select>
+        <div class="row"><button id="btnPic" class="alt" type="button">Add a picture…</button><input type="file" id="picFile" accept="image/*" hidden></div>
         <div id="pics"></div>
       </section>
 
@@ -408,7 +407,7 @@ footer{margin-top:18px;font-size:.9em;color:var(--muted)}
 
   /* o = {
    *   fonts: {serif12, serif9} (decoded), fortune, heading, showTitle (bool),
-   *   luckyText ("" = no lucky numbers line), bigText (bool, default true), picture ({w,h,bits} or null),
+   *   luckyText ("" = no lucky numbers line), bigText (bool, default true), picture ({w,h,bits} or null), picturePos ('top', 'middle' or 'bottom'),
    *   edgeMargin, blockW, blockH (optional)
    * }  ->  {w, h, px, lines}
    */
@@ -449,12 +448,19 @@ footer{margin-top:18px;font-size:.9em;color:var(--muted)}
       bodyH += lines[i].length ? lineStep : Math.trunc(lineStep / 2);
     }
 
+    // Where the picture goes: above the heading, between the heading and the text, or below the text
+    // ('middle' with no heading printed just means at the top). Same rules as cat_printer.h.
     var pic = o.picture || null;
+    var pos = o.picturePos || 'top';
+    var picAtTop = pic && (pos === 'top' || (pos === 'middle' && !o.showTitle));
+    var picAtMiddle = pic && pos === 'middle' && o.showTitle;
+    var picAtBottom = pic && pos === 'bottom';
     var y = blockPad + BH + 14;
-    var picTop = y;
-    if (pic) y += pic.h + 8;
+    var picTop = 0;
+    if (picAtTop) { picTop = y; y += pic.h + 8; }
     var titleTop = y;
     if (o.showTitle) y += 36;
+    if (picAtMiddle) { picTop = y; y += pic.h + 8; }
     var textTop = y;
     y += bodyH;
     var luckyTop = 0;
@@ -463,6 +469,7 @@ footer{margin-top:18px;font-size:.9em;color:var(--muted)}
       luckyTop = y;
       y += luckyLines.length * smallStep;
     }
+    if (picAtBottom) { y += 8; picTop = y; y += pic.h; }
     var height = y + 14 + BH + blockPad;
 
     var cv = makeCanvas(PRINT_WIDTH, height);
@@ -521,7 +528,7 @@ footer{margin-top:18px;font-size:.9em;color:var(--muted)}
   var MAX_UPLOAD = 100000, DEVICE_EDIT = 30000;
   var $ = function (id) { return document.getElementById(id); };
 
-  var sel = 0, luckyText = '', nameTouched = false, entries = [], mode = 'lines', openNote = '', pictures = [];
+  var sel = 0, luckyText = '', nameTouched = false, entries = [], mode = 'lines', openNote = '', pictures = [], picPos = 'top';
   var timer = null;
 
   function getMode() { return document.querySelector('input[name=mode]:checked').value; }
@@ -583,13 +590,14 @@ footer{margin-top:18px;font-size:.9em;color:var(--muted)}
     var lines = [], h = cleanHeading($('heading').value), lk = $('lucky').value;
     var notes = $('notes').value.split('\n').map(function (n) {
       n = Slip.foldText(n).text.replace(/\n/g, '').trim().replace(/^#+/, '').trim();
-      return /^(lucky:|image[:\[])/i.test(n) ? 'Note: ' + n : n;
+      return /^(lucky:|image[:\[-])/i.test(n) ? 'Note: ' + n : n;
     }).filter(function (n) { return n.length; });
     if (h) lines.push('# ' + h);
     else if (notes.length || pictures.length) lines.push('# FORTUNE');   // keeps a credit or picture line from being read as the heading
     if (lk === 'off') lines.push('# lucky: off');
     if (lk === 'on') lines.push('# lucky: on');
     notes.forEach(function (n) { lines.push('# ' + n); });
+    if (pictures.length && picPos !== 'top') lines.push('# image-position: ' + picPos);
     pictures.forEach(function (p) {
       lines.push('# image' + (p.every ? '' : '[' + p.name + ']') + ': ' + Slip.encodePicture(p.w, p.h, p.bits));
     });
@@ -603,6 +611,7 @@ footer{margin-top:18px;font-size:.9em;color:var(--muted)}
 
   function loadFileText(text, fileName) {
     var heading = '', lucky = 'follow', body = [], inHeader = true, ignored = 0, notes = [], restored = [];
+    picPos = 'top';
     text.replace(/\r/g, '').split('\n').forEach(function (raw) {
       var l = raw.trim();
       if (!l.length) return;
@@ -618,6 +627,9 @@ footer{margin-top:18px;font-size:.9em;color:var(--muted)}
           var v = low.slice(6).trim();
           if (['off', 'no', '0', 'false'].indexOf(v) >= 0) lucky = 'off';
           else if (['on', 'yes', '1', 'true'].indexOf(v) >= 0) lucky = 'on';
+        } else if (low.indexOf('image-position:') === 0) {
+          var pv = low.slice(15).trim();
+          picPos = (pv === 'middle' || pv === 'between') ? 'middle' : (pv === 'bottom' || pv === 'below') ? 'bottom' : 'top';
         } else if (!heading && b) heading = b;
         else if (b) notes.push(b);
         return;
@@ -631,6 +643,7 @@ footer{margin-top:18px;font-size:.9em;color:var(--muted)}
     $('lucky').value = lucky;
     pictures = [];
     restored.forEach(function (p) { p.name = uniquePicName(p.name, null); pictures.push(p); });
+    $('picPos').value = picPos;
     renderPictures();
     setMode('lines');
     $('text').value = body.join('\n');
@@ -656,6 +669,7 @@ footer{margin-top:18px;font-size:.9em;color:var(--muted)}
     var s = Slip.renderSlip({
       fonts: fonts,
       picture: $('pPics').value === '1' ? pictureFor(raw) : null,
+      picturePos: picPos,
       fortune: Slip.foldText(tagged.text).text.replace(/\n/g, ''),
       heading: heading,
       showTitle: $('pBanner').value === '1',
@@ -752,7 +766,7 @@ footer{margin-top:18px;font-size:.9em;color:var(--muted)}
   function save() {
     try {
       localStorage.setItem('fortuneEditorDraft', JSON.stringify({
-        heading: $('heading').value, notes: $('notes').value, pics: pictures.map(function (p) { return { name: p.name, every: p.every, data: Slip.encodePicture(p.w, p.h, p.bits) }; }), lucky: $('lucky').value, text: $('text').value, mode: mode,
+        heading: $('heading').value, notes: $('notes').value, picPos: picPos, pics: pictures.map(function (p) { return { name: p.name, every: p.every, data: Slip.encodePicture(p.w, p.h, p.bits) }; }), lucky: $('lucky').value, text: $('text').value, mode: mode,
         fname: $('fname').value, touched: nameTouched
       }));
     } catch (e) { /* storage may be unavailable */ }
@@ -764,6 +778,8 @@ footer{margin-top:18px;font-size:.9em;color:var(--muted)}
       if (!d) return false;
       $('heading').value = d.heading || ''; $('notes').value = d.notes || ''; $('lucky').value = d.lucky || 'follow';
       setMode(d.mode === 'blocks' ? 'blocks' : 'lines');
+      picPos = (d.picPos === 'middle' || d.picPos === 'bottom') ? d.picPos : 'top';
+      $('picPos').value = picPos;
       pictures = [];
       (d.pics || []).forEach(function (q) {
         var pp = Slip.decodePicture(q.data);
@@ -833,7 +849,7 @@ footer{margin-top:18px;font-size:.9em;color:var(--muted)}
   });
   $('btnClear').onclick = function () {
     if (!confirm('Clear everything and start a new pack?')) return;
-    pictures = []; renderPictures();
+    pictures = []; picPos = 'top'; $('picPos').value = 'top'; renderPictures();
     $('heading').value = ''; $('notes').value = ''; $('lucky').value = 'follow'; $('text').value = ''; $('fname').value = ''; nameTouched = false;
     setMode('lines'); sel = 0; refresh(true);
   };
@@ -1009,6 +1025,7 @@ footer{margin-top:18px;font-size:.9em;color:var(--muted)}
     img.src = url;
   }
 
+  $('picPos').addEventListener('change', function () { picPos = this.value; refresh(false); });
   $('btnPic').onclick = function () { $('picFile').click(); };
   $('picFile').addEventListener('change', function () {
     var f = this.files && this.files[0];
